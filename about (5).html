@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Technical documentation, physics scope, parameter provenance, limitations, and references for the PWR Simulation educational model.">
+<title>About PWR Simulation · Technical Documentation</title>
+<style>
+@page { size: A4; margin: 18mm 17mm; }
+@page :first { margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: #e8e8e8; color: #1a1a1a;
+  font-family: 'Charter', 'Georgia', 'Cambria', 'Times New Roman', serif;
+  font-size: 10.5pt; line-height: 1.52; }
+.page { background: #fff; max-width: 210mm; margin: 0 auto; padding: 18mm 17mm;
+  min-height: 297mm; page-break-after: always; position: relative; }
+.page:last-child { page-break-after: auto; }
+.cover { background: #10160f; color: #d8ffd8; display: flex; flex-direction: column;
+  justify-content: center; padding: 36mm 28mm; min-height: 297mm; margin: 0 auto; max-width: 210mm; }
+.cover h1 { font-family: Inter, Helvetica, Arial, sans-serif; font-size: 40pt; font-weight: 300;
+  letter-spacing: .04em; margin: 0 0 8mm; color: #39ff14; line-height: 1.05; border: 0; }
+.cover .subtitle { font-family: Inter, Helvetica, Arial, sans-serif; font-size: 14pt;
+  color: #c8ffc8; margin: 0 0 22mm; }
+.cover .project { font-family: Inter, Helvetica, Arial, sans-serif; font-size: 10pt;
+  color: #8daf8d; margin-bottom: 4mm; letter-spacing: .15em; text-transform: uppercase; }
+.cover .meta { font-family: Inter, Helvetica, Arial, sans-serif; font-size: 9pt; color: #9dbf9d;
+  border-top: 1px solid #2f4a2f; padding-top: 7mm; margin-top: auto;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 4mm 8mm; }
+.cover .meta div { display: flex; flex-direction: column; overflow-wrap: anywhere; }
+.cover .meta span:first-child { color: #6b8f6b; font-size: 7.5pt; letter-spacing: .1em;
+  text-transform: uppercase; margin-bottom: 1mm; }
+.cover .meta span:last-child { color: #c8ffc8; font-size: 9.5pt; }
+.cover .warn { background: #2a0a0a; border-left: 3px solid #c0501a; padding: 5mm 7mm;
+  margin: 16mm 0 0; color: #ffb0a0; font-weight: 600; font-size: 10pt; }
+h1, h2, h3, h4 { font-family: Inter, Helvetica, Arial, sans-serif; color: #10160f;
+  page-break-after: avoid; page-break-inside: avoid; }
+h1 { font-size: 21pt; font-weight: 300; margin: 0 0 5mm; padding-bottom: 3mm;
+  border-bottom: 2px solid #10160f; letter-spacing: -.01em; }
+h1 .num { color: #6b8f6b; font-weight: 300; margin-right: 3mm; }
+h2 { font-size: 13pt; font-weight: 600; margin: 7mm 0 2.5mm; color: #2a3a28; }
+h3 { font-size: 10.5pt; font-weight: 700; margin: 5mm 0 2mm; color: #3a4a38; }
+p { margin: 0 0 3mm; orphans: 3; widows: 3; }
+ul, ol { margin: 0 0 3mm; padding-left: 6mm; }
+li { margin-bottom: 1.2mm; }
+strong { color: #10160f; }
+em { font-style: italic; }
+a { color: #285a31; overflow-wrap: anywhere; }
+code { font-family: 'SF Mono', 'Menlo', 'Consolas', monospace; font-size: 9pt;
+  background: #f2f2ea; padding: 1px 4px; border-radius: 2px; color: #2a3a28; }
+pre { font-family: 'SF Mono', 'Menlo', 'Consolas', monospace; font-size: 8.4pt; line-height: 1.4;
+  background: #f7f7f0; border: 1px solid #e0e0d5; border-left: 3px solid #10160f;
+  padding: 3mm 4mm; margin: 3mm 0 4mm; overflow-x: auto; page-break-inside: avoid;
+  white-space: pre-wrap; overflow-wrap: anywhere; color: #1a1a1a; }
+.toc { font-family: Inter, Helvetica, Arial, sans-serif; font-size: 10pt; }
+.toc ol { list-style: none; padding: 0; margin: 0; }
+.toc ol > li { display: flex; gap: 3mm; padding: 2mm 0; border-bottom: 1px dotted #d0d0c8; margin: 0; }
+.toc .num { color: #6b8f6b; min-width: 8mm; }
+.callout { background: #f4f4ee; border-left: 3px solid #4a5a48; padding: 3mm 5mm;
+  margin: 4mm 0; font-size: 9.5pt; page-break-inside: avoid; }
+.callout.warning { border-left-color: #c0501a; background: #fdf3ed; }
+.callout.review { border-left-color: #a67b00; background: #fff9e8; }
+.callout strong { display: block; margin-bottom: 1mm; }
+.section-intro { font-size: 11pt; color: #4a5a48; margin-bottom: 4mm; font-style: italic; }
+table { width: 100%; border-collapse: collapse; font-family: Inter, Helvetica, Arial, sans-serif;
+  font-size: 8.4pt; margin: 3mm 0 4mm; page-break-inside: auto; }
+th, td { padding: 1.8mm 2.3mm; text-align: left; border-bottom: 1px solid #d0d0c8; vertical-align: top; }
+th { background: #f4f4ee; font-weight: 700; color: #10160f; font-size: 8pt;
+  letter-spacing: .02em; text-transform: uppercase; border-bottom: 2px solid #10160f; }
+tr:nth-child(even) td { background: #fafaf5; }
+tr { page-break-inside: avoid; }
+.small { font-size: 8.5pt; color: #515b50; }
+.ref-list li { margin-bottom: 2.3mm; overflow-wrap: anywhere; }
+.footnote { font-size: 8.5pt; color: #6b8f6b; border-top: 1px solid #e0e0d5;
+  padding-top: 3mm; margin-top: 7mm; }
+@media print { body { background: #fff; } .page { margin: 0; padding: 0; }
+  .cover { margin: 0; } a { color: inherit; text-decoration: none; } }
+@media screen and (max-width: 720px) { .page { padding: 8mm 6mm; min-height: 0; }
+  .cover { padding: 20mm 8mm; min-height: 100vh; } .cover h1 { font-size: 32pt; }
+  table { font-size: 8pt; } }
+</style>
+</head>
+<body>
+
+<!-- COVER -->
+<div class="cover">
+  <div class="project">PWR Simulation · Educational Reactor Model</div>
+  <h1>ABOUT<br>PWR<br>SIMULATION</h1>
+  <div class="subtitle">Physics, parameter provenance, limitations, and references<br>for the classroom reactor model</div>
+  <div class="warn">NOT FOR REAL PLANT OPERATION<br>All scenarios, limits, numerical displays, and feedback parameters are educational model settings. This application is not validated for plant operation, operator training, safety analysis, or radiation protection.</div>
+  <div class="meta">
+    <div><span>Version</span><span>2.4.2</span></div>
+    <div><span>Source build date</span><span>2026-11-18</span></div>
+    <div><span>Documentation revision</span><span>v5 · 2026-12-20</span></div>
+    <div><span>Source branch</span><span>Phase-5</span></div>
+    <div><span>Source revision checked</span><span>37de4b1 · 2026-11-19</span></div>
+    <div><span>Repository</span><span>github.com/calderonemmanuel314/pwr-sim</span></div>
+    <div><span>License</span><span>GNU AGPLv3</span></div>
+  </div>
+</div>
+
+<!-- TOC -->
+<div class="page">
+  <h1><span class="num">§</span>Contents</h1>
+  <div class="toc"><ol>
+    <li><span class="num">1</span><span>Overview and intended use</span></li>
+    <li><span class="num">2</span><span>Modes and application features</span></li>
+    <li><span class="num">3</span><span>Learning objectives</span></li>
+    <li><span class="num">4</span><span>Physics and computation represented</span></li>
+    <li><span class="num">5</span><span>Limitations and interpretation boundaries</span></li>
+    <li><span class="num">6</span><span>Disclaimers</span></li>
+    <li><span class="num">7</span><span>Version history</span></li>
+    <li><span class="num">8</span><span>References and parameter provenance</span></li>
+    <li><span class="num">9</span><span>AI assistance disclosure</span></li>
+  </ol></div>
+  <div class="callout" style="margin-top:12mm">
+    <strong>How to use this document</strong>
+    This document explains what the software computes, which values are taken from published sources, which are mathematical consequences of the code, and which are developer-selected classroom parameters. A reference listed here does not imply that the software has been independently validated against a real reactor or benchmark code.
+  </div>
+  <div class="callout warning">
+    <strong>Important terminology</strong>
+    Several readouts use familiar nuclear-engineering units or names. In this application, some are synthetic signals or model indices rather than measurements or predictions of physical quantities. The limitations in §5 and parameter provenance in §8 must be read alongside the live interface.
+  </div>
+</div>
+
+<!-- §1 -->
+<div class="page">
+  <h1><span class="num">§1</span>Overview and intended use</h1>
+  <p class="section-intro">What this is, what it is not, and who it is for.</p>
+  <p>PWR Simulation is a browser-based educational model of selected pressurized-water-reactor concepts, designed for Grade 10 classroom use. It presents a simplified reactor-like system through four control divisions (control rods, coolant pump, pressurizer controls, and soluble-boron setting), primary process-style displays, and an Advanced Mode containing additional simulated instrumentation.</p>
+  <p>The application is a zero-build static web app using native JavaScript ES modules and CSS. It is hosted through GitHub Pages and is licensed under the GNU Affero General Public License v3.0.</p>
+  <h2>1.1 What this model is</h2>
+  <ul>
+    <li>A teaching aid for discussing chain reactions, multiplication, reactivity feedback, delayed-neutron concepts, neutron poisons, heat removal, pressure, and energy conversion.</li>
+    <li>A structured classroom activity in which students coordinate controls and interpret changing model outputs.</li>
+    <li>A virtual environment for observing the consequences of changing simplified model inputs.</li>
+    <li>An explicitly reduced-order model whose assumptions and calibration choices are documented in this file.</li>
+  </ul>
+  <h2>1.2 What this model is not</h2>
+  <ul>
+    <li>It is not a validated PWR simulator, digital twin, reactor-physics benchmark, or plant-specific model.</li>
+    <li>It is not suitable for real-plant operation, operator training, licensing, safety analysis, emergency planning, or radiation-protection decisions.</li>
+    <li>It does not calculate a real reactor core eigenvalue, spatial neutron-flux distribution, fuel-performance state, or plant thermal-hydraulic operating envelope.</li>
+    <li>It does not reproduce approved plant procedures or provide instructions for operating a nuclear facility.</li>
+  </ul>
+  <h2>1.3 Intended users</h2>
+  <ul>
+    <li><strong>Students:</strong> to explore selected qualitative relationships in a teacher-guided digital activity.</li>
+    <li><strong>Teachers:</strong> to facilitate discussion using the model's controls, displays, learning panels, and worksheets.</li>
+    <li><strong>Reviewers:</strong> to inspect the documented assumptions, source attribution, limitations, and development process.</li>
+  </ul>
+</div>
+
+<!-- §2 -->
+<div class="page">
+  <h1><span class="num">§2</span>Modes and application features</h1>
+  <p class="section-intro">A description of the software interface, not an operating procedure.</p>
+  <h2>2.1 Group Mode</h2>
+  <p>A host display can be paired with up to four student devices. Each device is assigned one of four interface divisions: rods, coolant pump, pressurizer controls, or boron. The software evaluates progress against scenario-specific game conditions, including a target output band, hold duration, and model-defined temperature and pressure limits.</p>
+  <h2>2.2 Sandbox Mode</h2>
+  <p>A single-screen environment exposes the model controls without a scored scenario timer. Warning states and failure overlays are software-defined outcomes. They are not calculated accident conditions and must not be interpreted as representations of actual plant protection-system behavior.</p>
+  <h2>2.3 Learning Mode</h2>
+  <p>An interactive schematic provides explanatory panels for selected reactor and balance-of-plant components. The phase-map overlay plots a water saturation boundary using the correlation described in §4.5; it is not a complete plant operating diagram or a full thermodynamic state model.</p>
+  <h2>2.4 Advanced Mode</h2>
+  <p>Advanced Mode provides a synthetic count-rate signal, a model-generated radiation-response index, a smoothed model-period estimate, model reactivity, an illustrative thermal-flux scale, and a CSV recorder. The recorder exports 14 selected fields at approximately 1 Hz while recording; it does not capture every internal state variable. The unchanged interface currently formats the radiation-response index with a <code>µSv/hr</code> label. That label is not supported by a physical dose-rate calculation: read the value only as a relative educational indicator, as explained in §4.7 and §6.</p>
+  <p>The Experiment Library is active in Phase 5 for the <em>Approach to Criticality by 1/M</em> educational experiment. Other catalogue entries are present as planned or disabled experiment cards and should not be described as completed activities until their mechanics are implemented and reviewed.</p>
+</div>
+
+<!-- §3 -->
+<div class="page">
+  <h1><span class="num">§3</span>Learning objectives</h1>
+  <p class="section-intro">Conceptual outcomes for guided use of the educational model.</p>
+  <ol>
+    <li>Explain qualitatively how neutron absorption by control materials changes the model's multiplication index.</li>
+    <li>Distinguish a model's subcritical, critical, and supercritical classifications from the instantaneous magnitude of its displayed power.</li>
+    <li>Describe the conceptual role of delayed neutrons in reactor kinetics.</li>
+    <li>Explain why iodine-135 and xenon-135 are relevant to time-dependent neutron absorption, while recognizing that this application uses a normalized, accelerated representation.</li>
+    <li>Describe the roles of coolant circulation, heat transfer, and pressure in a simplified PWR diagram.</li>
+    <li>Recognize that the application's warning and failure thresholds are game settings, not operational limits.</li>
+    <li>(Advanced) Interpret synthetic count-rate and model-period trends as outputs of the software rather than calibrated instrument readings.</li>
+    <li>(Advanced) Explain the conceptual use of inverse multiplication in subcritical experiments and identify the limitations of synthetic data and same-model verification.</li>
+  </ol>
+</div>
+
+<!-- §4 -->
+<div class="page">
+  <h1><span class="num">§4</span>Physics and computation represented</h1>
+  <p class="section-intro">This section describes the implemented algorithms. It does not claim physical validation.</p>
+  <h2>4.1 Neutron balance and model multiplication index</h2>
+  <p>The code computes a one-group, normalized channel-weight balance from terms representing fission, non-fission fuel capture, structural capture, control-rod absorption, soluble-boron absorption, xenon absorption, leakage, and feedback penalties. The result is displayed in the interface as <code>k_eff</code>; throughout this document, <strong>model multiplication index</strong> means that same interface variable, not a different quantity. The name is qualified because the code does not calculate a core eigenvalue using neutron-diffusion, neutron-transport, or core-depletion methods.</p>
+  <p>The model computes its corresponding reactivity-like index using <code>rho = (k - 1) / k</code>. This is a mathematical transformation of the model index. It is not a measured or independently calculated plant reactivity.</p>
+  <p>The moderator-temperature term is linear above the model's 280 °C reference and corresponds algebraically to approximately <strong>−3.29 pcm/°C</strong> in the code's reactivity convention. This is a property of the implemented coefficient, not a general PWR moderator-temperature coefficient. DOE-HDBK-1019/2-93 explains that the sign of the moderator temperature coefficient depends primarily on the moderator-to-fuel ratio: it is negative for an under-moderated core and positive for an over-moderated core. The simulator does not calculate that ratio or determine the core's moderation state; it applies a negative term as a fixed teaching-model assumption [5, NP-03, pp. 24–28].</p>
+  <p>The soluble-boron term is likewise a normalized channel-weight contribution, not a core-specific boron-worth calculation. From the implemented linear expression, its algebraic sensitivity is approximately <strong>−9.67 pcm/ppm</strong> within the model's input range. The DOE handbook supports the conceptual role of soluble boron as a neutron absorber [5, NP-03, pp. 29–32], while the Trino Vercellese report records historical differential boron-worth values of −10, −7.1, −7.3, and −6.7 pcm/ppm under different cycle, temperature, concentration, and control-group conditions [6, Table 6.1, p. 67]. Those values describe one historical PWR and are not a direct validation of the simulator's coefficient; the simulator does not represent the corresponding core composition, burnup, spatial distribution, or operating conditions.</p>
+  <p>The coolant-density/void term is a smooth penalty activated near and above the saturation boundary; the software does not calculate coolant density or void fraction. Doppler feedback is proportional to the modelled fuel-to-coolant temperature difference and uses scenario-specific coefficients. At the documentation checker's reference state (50% rod position, 1,000 ppm boron, 310 °C coolant, and a 1,000 MWth fission-power reference used to establish the model fuel-temperature difference), the code-derived Doppler contribution is: Easy gives ~1,891 pcm; Moderate gives ~1,008 pcm; Hard gives ~630 pcm. These are outputs of the selected model state and coefficient set, not measured Doppler worths or generic PWR coefficients.</p>
+  <p>At the same reference neutron-balance condition, the model's total control bank worth is ~8,230 pcm between the 100% and 0% rod-position endpoints. Its local boron sensitivity is approximately −9.67 pcm/ppm, while the modeled total change across the full 0–2,000 ppm input range is ~19,342 pcm. These are code-derived differences in the normalized channel-weight balance; they do not establish real-core rod worth, differential boron worth, or integral boron worth. In particular, the older in-app summary phrase describing boron worth as “realistic” or “comparable to real PWRs” is not substantiated by this model calculation.</p>
+  <h2>4.2 Point kinetics and delayed neutrons</h2>
+  <p>The point-kinetics integrator uses six delayed-neutron precursor groups and a fourth-order Runge–Kutta (RK4) update with 100 substeps per model-second. The coded six-group set is associated with <strong>thermal-neutron fission of uranium-235</strong>. Its attribution to Keepin, Wimett, and Zeigler is based on accessible reproductions, not on direct inspection of the original publications for this revision: a published journal table explicitly labels the relative group abundances <code>aᵢ</code> and decay constants <code>λᵢ</code> as data from Keepin's experiment [10, Table 1], while a university course-note reproduction of Hetrick's table lists the absolute group fractions used in the code [11]. The original 1957 paper [8] and Keepin's 1965 book [9] are included as provenance references, but neither was directly inspected here. The relative abundances in [10] are <code>aᵢ</code> = 0.033, 0.219, 0.196, 0.395, 0.115, 0.042; the corresponding decay constants are <code>λᵢ</code> = 0.0124, 0.0305, 0.111, 0.301, 1.14, 3.01 s⁻¹. The code stores absolute group fractions <code>βᵢ</code> (0.000215, 0.001424, 0.001274, 0.002568, 0.000748, 0.000273) directly. Multiplying the rounded <code>aᵢ</code> values by the coded total <code>β = 0.006502</code> reproduces the stored <code>βᵢ</code> to within the rounding of <code>aᵢ</code> (largest relative deviation about 0.2%, group 1); this is a consistency check only. <code>physics.js</code> does not calculate <code>βᵢ</code> from <code>aᵢ</code> at run time. DOE-HDBK-1019/1-93, NP-02, Table 3 (printed p. 30) was directly inspected as a rounded cross-check [3]: the coded <code>λᵢ</code> values are consistent with decay constants calculated as <code>ln(2) / half-life</code>, and the coded fractions sum to <code>0.006502</code> against the handbook's rounded total of <code>0.0065</code>. The printed DOE table does not independently establish every additional digit in the code. These are thermal-fission U-235 data used unchanged, not composition-weighted delayed-neutron data for a commercial PWR fuel inventory.</p>
+  <table>
+    <tr><th>Group</th><th>βᵢ</th><th>λᵢ (s⁻¹)</th></tr>
+    <tr><td>1</td><td>0.000215</td><td>0.0124</td></tr>
+    <tr><td>2</td><td>0.001424</td><td>0.0305</td></tr>
+    <tr><td>3</td><td>0.001274</td><td>0.111</td></tr>
+    <tr><td>4</td><td>0.002568</td><td>0.301</td></tr>
+    <tr><td>5</td><td>0.000748</td><td>1.14</td></tr>
+    <tr><td>6</td><td>0.000273</td><td>3.01</td></tr>
+    <tr><th>Total</th><th>0.006502</th><th>—</th></tr>
+  </table>
+  <p>The prompt generation-time parameter in the code is <code>Λ = 0.10 s</code>; using the same coded delayed-neutron sum, the model-specific long-period coefficient is about <strong>2.18×</strong> the coefficient obtained using the cited prompt-lifetime example. It is deliberately enlarged for classroom pacing and must not be interpreted as a measured parameter for a real plant. In §7.2, Lamarsh and Baratta distinguish prompt neutron lifetime, denoted <code>lₚ</code>, from mean neutron generation time, <code>Λ</code>; their discussion notes an approximate relationship for a near-critical thermal-reactor case without delayed neutrons. Their six-group inhour equation, Eq. 7.32, is printed on p. 338 and is written in terms of <code>lₚ</code>, not an arbitrary software time-scale parameter [4, §7.2, pp. 332–338]. Example 7.1 gives <code>lₚ = 1.08 × 10⁻⁴ s</code> for a particular idealized infinite thermal-reactor example [4, p. 332]. The simulator's <code>Λ = 0.10 s</code> is therefore documented as a classroom pacing parameter, not a plant value or a direct reproduction of that example. For the code's selected values, <code>Σ(βᵢ/λᵢ) ≈ 0.0848 s</code> and <code>Λ + Σ(βᵢ/λᵢ) ≈ 0.1848 s</code>. Relative to the cited <code>lₚ = 1.08 × 10⁻⁴ s</code> example with the same delayed-neutron sum, this coefficient is larger by the ratio stated above. This comparison is a code/reference-state asymptotic calculation, not a universal correction factor for every simulated period; Eq. 7.32 is not a direct validation of the software's stretched <code>Λ</code>.</p>
+  <h2>4.3 Iodine-135 and xenon-135 representation</h2>
+  <p>The software updates normalized iodine and xenon state variables once per model-second using fixed, developer-selected recurrence terms in <code>js/host.js</code>. With <code>f = min(1.2, N<sub>f</sub>/1500)</code>, the implemented updates are <code>xi ← max(0, xi + 0.0077f − 0.0167xi)</code> and <code>xe ← max(0, xe + 0.0167xi + 0.0007f − (0.002 + 0.01f)xe)</code>. The coefficients are normalized model terms; the code does not calculate absolute nuclide inventories, fission yields, isotope-specific production rates, neutron-spectrum-dependent absorption rates, or a physical core xenon worth. DOE-HDBK-1019/2-93 describes the qualitative production and removal mechanisms and lists I-135 and Xe-135 half-lives of 6.57 h and 9.10 h, respectively [5, NP-03, pp. 33–39]. Comparing the code's first-order iodine loss coefficient, 0.0167 per one-second update, with <code>λ<sub>I</sub> = ln(2)/(6.57 × 3600 s) ≈ 2.93 × 10⁻⁵ s⁻¹</code> gives a nominal coefficient ratio of about <strong>570×</strong>. Comparing the xenon radioactive-removal baseline, 0.002 per update, with <code>λ<sub>Xe</sub> = ln(2)/(9.10 × 3600 s) ≈ 2.12 × 10⁻⁵ s⁻¹</code> gives about <strong>94.5×</strong>, reported here as approximately <strong>95×</strong>. These are first-order coefficient-ratio estimates for the decay-like terms, not exact time transformations or validation of the recurrence. In particular, the xenon removal term also includes the power-dependent <code>0.01f</code> contribution; at nonzero fission input, total modeled xenon removal is <code>0.002 + 0.01f</code>, so a single ~95× figure does not describe the full xenon dynamics during operation. The source term <code>0.0007f</code> and iodine production term <code>0.0077f</code> are also normalized developer choices, not physical fission yields. The older in-app About text rounds the xenon baseline comparison to ~96×; this revision reports ~95× from the stated 9.10 h handbook half-life and code coefficient, without changing the interface or runtime values. The post-shutdown peak time and normalized peak amplitude remain implementation outputs under a particular initial condition, not predictions of actual reactor timing.</p>
+  <p>For a reproducible code-check reference run, the recurrence is advanced to its steady state at the normalized fission input <code>f = 1,000/1,500</code>, then the input is set to zero. The normalized xenon state peaks about 72 seconds after shutdown, with approximately 17% overshoot relative to its pre-shutdown equilibrium. The equilibrium xenon worth produced by the same model check is ~11,170 pcm when compared with the zero-xenon reference at 50% rods, 1,000 ppm boron, and 310 °C coolant/fuel reference temperature. These values are implementation outputs under the stated recurrence and reference condition—not physical xenon peak timing or core xenon worth. In a separate check with the normalized input at its recurrence cap (<code>f = 1.2</code>) before shutdown, the recurrence can reach ~0.99 in its post-shutdown peak. The Hard scenario nevertheless initializes <code>xe = 1.4</code>; that deliberately elevated preset is a scenario start condition, not a state generated by the same reference recurrence run.</p>
+  <h2>4.4 Lumped thermal and pressure response</h2>
+  <p>The model treats the primary-side thermal response as a lumped update. Its heat-removal term depends on pump setting, the difference between the model coolant temperature and a fixed 280 °C reference sink, and a saturation-proximity factor. A fixed 20 MWth residual term is added to the displayed thermal quantity. Fuel temperature is an internal lagged variable used in the Doppler term; it is not a calculated fuel-rod temperature profile.</p>
+  <p>The scenario parameter named <code>thermalTau</code> controls the response scale in the temperature update. It is a developer calibration parameter, not a validated thermal time constant with demonstrated plant equivalence. The pressure update is a linear game model driven by temperature, heater and spray states, and scenario scaling. In code terms, its bracketed update contains a constant <code>−0.015</code> MPa-per-model-second contribution, multiplied by the scenario's <code>pressureRate</code>; heating adds <code>+0.05</code> and spray (or a stuck-spray condition) adds <code>−0.08</code> before that scenario multiplier is applied. These terms are part of a lumped game equation, not a pressure-control model validated against a plant.</p>
+  <p>The model relief valve opens above 17.2 MPa and reseats below 16.4 MPa. While open, it subtracts a further 0.15 MPa per model update before the pressure value is clamped. These are fixed software behaviours. They are not real pressurizer setpoints, valve capacities, or pressure-relief performance predictions.</p>
+  <p>Control-rod position is applied directly to the model input; no rod-drive travel time, acceleration, insertion delay, or individual-rod motion is calculated. The single rod slider represents the whole control bank through one normalized S-shaped worth curve. The 1/M experiment uses that same lumped bank abstraction.</p>
+  <p>The software does not solve coupled primary- and secondary-side mass/energy balances. It does not calculate steam-generator heat-transfer characteristics, fuel-cladding surface temperature, departure from nucleate boiling, critical heat flux, or departure-from-nucleate-boiling ratio.</p>
+  <h2>4.5 Water saturation boundary</h2>
+  <p>The phase-map code evaluates a Wagner–Pruß saturation vapour-pressure correlation associated with the IAPWS water-property formulation, then numerically inverts that curve to estimate saturation temperature from pressure [1, 2]. This is a <strong>saturation-boundary calculation</strong>; the application does not implement the complete IAPWS-95 Helmholtz-energy equation of state or calculate the full set of water properties such as density, enthalpy, and internal energy.</p>
+  <p>The code uses the water critical constants of approximately 647.096 K (373.946 °C) and 22.064 MPa to identify the critical-point region. The phase-map display is consequently a conceptual T–P overlay, not a plant operating diagram.</p>
+  <h2>4.6 Electrical output display</h2>
+  <p>The model applies a fixed 33% thermal-to-electric conversion factor and a fixed 5% station-service fraction. For a displayed model thermal quantity of 1000 MWth, this gives 330 MWe gross and 313.5 MWe net; the interface rounds this to approximately 314 MWe. A displayed model thermal quantity of 1000 MWth therefore delivers ~314 MWe to the grid. The value is derived from the fission-power-linked state plus the fixed 20 MWth residual allowance; it is not calculated from the separate heat-removal term. The calculation is a fixed illustrative conversion, not a turbine-generator performance model.</p>
+  <h2>4.7 Advanced Mode readouts</h2>
+  <ul>
+    <li><strong>Count-rate signal:</strong> a synthetic signal scaled linearly to 10⁹ cps at 1000 MWth fission power. No detector geometry, efficiency calibration, source-range response, dead time, or instrument uncertainty model is implemented.</li>
+    <li><strong>Thermal-flux display:</strong> an illustrative value scaled linearly to 3 × 10¹³ n/cm²·s at 1000 MWth fission power. It is not obtained from a neutron-flux calculation or spatial flux solution.</li>
+    <li><strong>Radiation-response index:</strong> a weighted four-component teaching index representing prompt, N-16-like, delayed-precursor, and fission-product-like trends. The coefficients are developer-selected. The N-16-like state uses a per-second recurrence coefficient of <code>0.0975</code>, numerically close to the continuous decay constant <code>ln(2)/7.1 s ≈ 0.0976 s⁻¹</code> implied by the 7.1 s half-life listed for nitrogen-16 in IAEA BPTC Module II, Table 4.1, p. 31 [7]. However, the model state is a normalized power-linked indicator—not an activity in Bq—and the discrete recurrence is not a physical N-16 inventory calculation. When its power-linked target is zero, the one-second update coefficient of 0.0975 gives an effective discrete half-response of approximately 6.76 s (rather than exactly the 7.1 s continuous half-life). The IAEA module defines absorbed dose in gray, equivalent dose in sievert, and point-source dose-rate relationships involving source activity, gamma constant, and distance [7, pp. 29–32]. The simulator does not calculate a physical N-16 activity, photon spectrum, source geometry or distance, shielding attenuation, radiation transport, detector response, or dose conversion at a defined location. The unchanged interface currently formats the index as <code>µSv/hr</code>; that unit label is <strong>not scientifically substantiated</strong>. In this documentation, the readout is treated only as an arbitrary relative educational index—not as absorbed dose, equivalent dose, or dose rate.</li>
+    <li><strong>Period estimate:</strong> fission power divided by a five-sample moving average of its change, with special display handling near zero power or near-zero rate of change. It is a smoothed estimate of the model's period, not a calibrated reactor instrument.</li>
+    <li><strong>Reactivity display:</strong> the transformation of the model multiplication index described in §4.1, shown in pcm for classroom interpretation only.</li>
+  </ul>
+  <h2>4.8 Approach to Criticality by 1/M experiment</h2>
+  <p>DOE-HDBK-1019/2-93, NP-04, introduces subcritical multiplication as <code>M = 1/(1 − k_eff)</code> and describes the reference-count-rate relationship <code>1/M = CR₀/CR</code> in Eq. 4-5 (printed p. 7) [5]. In that treatment, the count-rate ratio is used as a proxy for changes in neutron level when the instrumentation count rate is proportional to the neutron population. This is the conceptual basis for the experiment's inverse-multiplication theme.</p>
+  <p>The simulator does not use a physical neutron-leakage detector signal. Its synthetic count signal is generated from the model's fission-power state, then scaled and randomized for the activity. Consequently, the plotted baseline-to-current ratio is a <strong>relative inverse-signal proxy</strong>, not a literal measured <code>1/M</code> derived from neutron population or leakage count rate. It may illustrate a similar trend within the model, but it should not be described as an experimental detector measurement or a direct measurement of inverse neutron multiplication.</p>
+  <p>The recorded observations are generated synthetically. The underlying signal is calculated from fission power with a <code>1,000,000 cps/MWth</code> scale and a <code>20 cps</code> floor; a session-level efficiency factor is randomized within ±3%, and five samples are taken at each logged position. The sampler uses the Knuth Poisson method when the expected count is below 30 and a normal approximation at or above 30. These choices create varied classroom datasets; they do not model the complete behaviour of a calibrated neutron detector.</p>
+  <p>The fit selects three logged points with the smallest displayed inverse-signal values and performs a linear extrapolation. The predicted position is evaluated against the same model that generated the observations. A successful internal check therefore demonstrates consistency within the software, not independent validation against a reactor or an external benchmark. The experiment does not report a statistical confidence interval, and random sampling can make fitted estimates vary between sessions. The inverse-signal value is clamped to the interval [0, 1], so a noisy ratio above 1 is clipped.</p>
+  <p>The settling routine checks whether the relative change in fission power is below <code>0.0005</code> for five consecutive model ticks, with a maximum of <code>1,500</code> ticks. If the cap is reached before the settling condition is satisfied, the observation is flagged as capped but is still recorded; the current fitting and completion logic does not automatically exclude capped observations. Such points may affect the fitted extrapolation and must be treated as a documented limitation of this unchanged Phase-5 implementation.</p>
+  <h2>4.9 Selected code-derived values</h2>
+  <p>The following figures are included to make the implementation quantitatively inspectable. They are reproduced from the Phase-5 equations using the stated reference conditions; they are not literature constants, measurements, or validated PWR values.</p>
+  <table>
+    <tr><th>Quantity</th><th>Code-derived figure</th><th>Reference condition / interpretation</th></tr>
+    <tr><td>Moderator feedback sensitivity</td><td>−3.29 pcm/°C</td><td>Algebraic slope for coolant temperature above 280 °C under the model's fixed negative-feedback assumption.</td></tr>
+    <tr><td>Boron sensitivity</td><td>−9.67 pcm/ppm</td><td>Local sensitivity at the reference neutron-balance state; not a generic real-core differential worth.</td></tr>
+    <tr><td>Total boron-range change</td><td>~19,342 pcm</td><td>Model difference between 0 and 2,000 ppm at the checker reference state.</td></tr>
+    <tr><td>Total rod-bank worth</td><td>~8,230 pcm</td><td>Model difference between 100% and 0% bank insertion at the checker reference state.</td></tr>
+    <tr><td>Doppler contribution</td><td>Easy ~1,891; Moderate ~1,008; Hard ~630 pcm</td><td>Checker reference state: 50% rods, 1,000 ppm boron, 310 °C coolant, and a 1,000 MWth fission-power fuel-temperature difference.</td></tr>
+    <tr><td>Delayed-neutron sum</td><td>β = 0.006502</td><td>Sum of the six coded thermal-U-235 group fractions.</td></tr>
+    <tr><td>Delayed-neutron lifetime sum</td><td>Σ(βᵢ/λᵢ) = 0.0848 s</td><td>Computed from the coded six-group fractions and decay constants.</td></tr>
+    <tr><td>Long-period asymptotic coefficient</td><td>0.1848 s; ~2.18× comparison</td><td>Λ = 0.10 s plus Σ(βᵢ/λᵢ), compared with the cited <code>lₚ</code> example using the same delayed-neutron sum.</td></tr>
+    <tr><td>Xenon post-shutdown response</td><td>Peak ~72 s; ~17% overshoot</td><td>Reference recurrence run: normalized input <code>f = 1,000/1,500</code> to equilibrium, then <code>f = 0</code>.</td></tr>
+    <tr><td>Equilibrium xenon worth</td><td>~11,170 pcm</td><td>Model-implied change for the reference xenon equilibrium compared with <code>xe = 0</code>, at 50% rods, 1,000 ppm boron, and 310 °C.</td></tr>
+    <tr><td>Maximum recurrence test peak</td><td>~0.99</td><td>Peak in the separate recurrence check at <code>f = 1.2</code> followed by <code>f = 0</code>; Hard starts at the preset <code>xe = 1.4</code>.</td></tr>
+    <tr><td>Net grid output</td><td>313.5 MWe (displayed ~314 MWe)</td><td>Fixed 33% conversion and 5% station-service fraction applied to 1,000 MWth displayed model thermal quantity.</td></tr>
+  </table>
+  <p class="small">Reference-state calculations for rod, boron, and Doppler outputs use the same fixed test state as the documentation checker: 50% rods, 1,000 ppm boron, 310 °C coolant, 15.5 MPa, zero xenon for the baseline, and the specified scenario Doppler coefficient. Xenon values use the recurrence checks described in §4.3. Altering model inputs or equations changes these derived figures.</p>
+</div>
+
+<!-- §5 -->
+<div class="page">
+  <h1><span class="num">§5</span>Limitations and interpretation boundaries</h1>
+  <p class="section-intro">Read these limitations before interpreting any displayed number or experiment outcome.</p>
+  <h2>5.1 Scenario-defined limits and display thresholds</h2>
+  <p>The values below are software conditions from the Phase-5 scenario definitions. “Pressure operating band” refers to the condition used by the scenario's hold/success logic; “critical display” refers to warning/alarm thresholds; “failure trigger” refers to game-ending logic. These are not engineering operating limits.</p>
+  <table>
+    <tr><th>Scenario</th><th>Pressure success band (MPa)</th><th>Critical pressure display (MPa)</th><th>High-pressure failure</th><th>Low-pressure failure</th><th>Temperature success ceiling (°C)</th><th>Warm warning begins (°C)</th><th>Critical temperature display (°C)</th></tr>
+    <tr><td>Easy</td><td>11–19</td><td>P &lt; 10 / P ≥ 23</td><td>P ≥ 26 MPa</td><td>P &lt; 9 MPa</td><td>360</td><td>&gt; 340</td><td>&gt; 400</td></tr>
+    <tr><td>Moderate</td><td>12–18</td><td>P &lt; 10 / P ≥ 22</td><td>P ≥ 25 MPa</td><td>P &lt; 9.5 MPa</td><td>350</td><td>&gt; 330</td><td>&gt; 375</td></tr>
+    <tr><td>Hard</td><td>13–17.5</td><td>P &lt; 10 / P ≥ 20</td><td>P ≥ 24 MPa</td><td>P &lt; 10 MPa</td><td>350</td><td>&gt; 330</td><td>&gt; 355</td></tr>
+  </table>
+  <p>The temperature success ceiling is the scenario's <code>thermalHigh</code> value; the warm-warning threshold is 20 °C below that ceiling. The critical temperature display uses the separate <code>thermalCritical</code> value. A separate high-temperature game condition is evaluated above 1,200 °C; the model can also trigger a “boil” outcome when temperature exceeds 800 °C while pressure is below that scenario's low-pressure failure threshold. The phase-map's red <code>MODEL PRESSURE LIMIT 24 MPa</code> line is a fixed graphic reference, not a dynamic scenario threshold: it therefore does not match Easy's 26 MPa or Moderate's 25 MPa pressure failure trigger. Sandbox and Advanced inherit the Easy parameter set, with their control ranges and interface mode settings adjusted.</p>
+  <ol>
+    <li><strong>No independent physical validation.</strong> The model has not been benchmarked against a plant-specific simulator, reactor experiment, validated transport calculation, or operating-plant data set.</li>
+    <li><strong>Model multiplication index, not a computed core eigenvalue.</strong> The one-group channel-weight balance is a developer-designed abstraction; it does not solve neutron diffusion or transport equations.</li>
+    <li><strong>Calibration-dependent reactivity feedback.</strong> The moderator, coolant-density/void, and Doppler terms are reduced-order code terms. Their values are not universal PWR coefficients. Scenario Doppler parameters are 0.00015 (Easy), 0.00008 (Moderate), and 0.00005 (Hard), selected for game balance.</li>
+    <li><strong>Constant linear boron representation.</strong> The coded boron absorption weight produces an algebraic sensitivity of approximately −9.67 pcm/ppm within this model. This does not establish realistic boron worth over a PWR's concentration range or under changing core conditions.</li>
+    <li><strong>Prompt time is stretched.</strong> The code uses Λ = 0.10 s to slow the model response. Short-period behavior is distorted; the long-period asymptotic coefficient must not be generalized to all periods.</li>
+    <li><strong>Accelerated, normalized iodine/xenon recurrences.</strong> At the one-second update rate, the iodine loss coefficient is 0.0167 per update, approximately 570 times the I-135 decay constant implied by the 6.57 h half-life. The xenon radioactive-removal baseline is 0.002 per update, approximately 94.5 times the Xe-135 decay constant implied by the 9.10 h DOE handbook half-life (about 95×). The xenon equation adds a separate power-dependent <code>0.01f</code> removal term, so the ~95× comparison applies only to the zero-power radioactive-removal baseline. These ratios do not make the model a physical inventory calculation; its normalized production terms, peak time, concentrations, and reactivity-like effects are not physical predictions.</li>
+    <li><strong>No spatial resolution.</strong> Power, count rate, and flux are lumped values. Radial and axial flux shape, rod shadowing, peaking factors, local power density, and spatial xenon oscillations are not represented.</li>
+    <li><strong>Thermal and pressure dynamics are lumped game models.</strong> Fixed sink reference, pump-dependent heat removal, response parameters, heater/spray terms, and valve thresholds are not a coupled thermal-hydraulic solution or plant setpoints.</li>
+    <li><strong>No boiling-crisis calculation.</strong> DNB, critical heat flux, DNBR, fuel temperature limits, cladding integrity, and coolant inventory are not calculated.</li>
+    <li><strong>Instrumentation is synthetic or illustrative.</strong> Count-rate and flux displays use linear scaling. They do not represent calibrated detectors or a calculated neutron field.</li>
+    <li><strong>Dose is not calculated as a physical dose rate.</strong> The displayed index has no validated source term, geometry, shielding, transport, detector response, or dose-conversion basis. The current µSv/hr display format is a UI convention only, not a valid unit claim.</li>
+    <li><strong>Residual heat is simplified.</strong> The model adds a fixed 20 MWth residual term rather than calculating isotope-by-isotope decay heat over time.</li>
+    <li><strong>Fixed conversion efficiency.</strong> The 33% gross conversion and 5% station-service assumptions do not vary with load or equipment condition.</li>
+    <li><strong>Game limits are not regulatory or operating limits.</strong> Scenario pressure bands, display thresholds, pressure failure triggers, temperature alerts, and the 800 °C / 1,200 °C game outcomes are software settings only. The phase-map's fixed 24 MPa line is not dynamically matched to the scenario failure threshold.</li>
+    <li><strong>Legacy interface summaries are not the technical authority.</strong> The in-app About overlay retains short descriptions that call the radiation-response index a “dose rate,” assign it a fictional shielded position, describe boron worth as realistic or comparable to real PWRs, and give generic real-PWR comparisons for Doppler feedback. The implementation contains no detector location, source-to-detector distance, shielding geometry, or physical dose conversion; its boron and Doppler terms are normalized model parameters. The overlay's statement that dose, flux, and power are core-averaged also needs qualification: power is a lumped state, flux is an illustrative scalar, and the radiation-response index is not a spatial dose field. The README also uses “dose” as shorthand for the displayed index. The technical interpretation and limitations in this standalone document supersede those shorthand claims. This revision does not edit the README or interface text.</li>
+    <li><strong>Control inputs are instantaneous and lumped.</strong> The rod slider applies one position to the entire modeled bank without individual rod positions or mechanical travel dynamics. Control inputs are applied directly rather than through modeled actuator response times.</li>
+    <li><strong>Pressure equation is a game model.</strong> Its scenario-scaled constant term, heater/spray increments, and fixed relief-valve decrement are not a control-system model or equipment-performance calculation.</li>
+    <li><strong>Power-to-grid mapping is not a heat-balance result.</strong> The electrical output follows the fission-power-linked model thermal quantity (including the fixed 20 MWth allowance) and fixed conversion factors; it is not calculated from the thermal energy actually removed by the coolant.</li>
+    <li><strong>Numerical fallback is not physical behaviour.</strong> If the point-kinetics update produces a non-finite state, the code substitutes a fallback value of <code>1e6</code> for model power and retains the prior precursor values. This is a computational guard, not a modeled reactor transient.</li>
+    <li><strong>1/M signal is a synthetic power proxy.</strong> The code generates its count-like signal from the model's fission-power state, with a scale factor, a floor, randomized sampling, and a session-level detector-efficiency variation. It is not a physical detector signal proportional to measured neutron leakage or neutron population. The displayed ratio is therefore a relative inverse-signal proxy rather than a direct experimental <code>1/M</code> measurement. The computed proxy is constrained to the interval from 0 to 1, so noisy values above 1 are clipped by the implementation.</li>
+    <li><strong>1/M fit is internally checked.</strong> The predicted position is checked against the same model that generated the synthetic observations. A pass demonstrates consistency within the software, not independent validation of a real critical-position estimate. The fit does not report a statistical confidence interval, and randomized datasets may produce somewhat different fitted estimates.</li>
+    <li><strong>Sampling is illustrative.</strong> The synthetic sampling uses a Poisson method at lower expected counts and a normal approximation at higher expected counts. This is a way to produce varied classroom datasets, not a model of a calibrated detector's complete statistical response.</li>
+    <li><strong>Capped experiment observations remain in the dataset.</strong> If the settling loop reaches its tick cap without meeting the stability criterion, the point is flagged as capped but is still recorded. The current fitting and completion logic does not automatically remove capped points; they can affect the extrapolation.</li>
+    <li><strong>Experiment settling criterion is limited.</strong> The code primarily monitors relative fission-power change over consecutive model ticks; it does not perform a separate convergence test for each delayed-neutron precursor group.</li>
+    <li><strong>CSV is a selected-state record.</strong> The 14 exported columns are not the full internal state and should not be described as capturing all state variables.</li>
+  </ol>
+</div>
+
+<!-- §6 -->
+<div class="page">
+  <h1><span class="num">§6</span>Disclaimers</h1>
+  <p class="section-intro">Educational scope and safety boundary.</p>
+  <p>PWR Simulation is an educational software model, not a validated reactor simulator. It is not suitable for real-plant operation, operator training, licensing, engineering design, safety analysis, emergency response, or radiation-protection decisions. Its state variables and displayed values are generated by simplified code and developer-selected parameters; they do not represent any specific facility or an approved operating envelope.</p>
+  <p>Advanced Mode's radiation-response display is an illustrative model index, not a dose-rate prediction. The unchanged interface formats that index with a <code>µSv/hr</code> label, but the code does not perform the physical dose calculation needed to support that unit. The label must not be interpreted as a measurement, estimate, or prediction of absorbed or equivalent dose rate. Count-rate and flux displays are also synthetic or illustrative signals, not instrument readings. This documentation revision does not alter the code or the student-facing interface.</p>
+  <p>The application must not be used to make decisions about radiation exposure, reactor operation, or emergency response. Real nuclear facilities depend on licensed personnel, approved procedures, engineered safety systems, verified calculations, validated instrumentation, and regulatory oversight; this application does not represent or replace those systems.</p>
+  <p>The application is provided under the <strong>GNU Affero General Public License v3.0</strong>, without warranty, express or implied. See the repository's <code>LICENSE</code> file for the complete terms.</p>
+  <div class="callout warning">
+    <strong>Educational use only — not a safety reference</strong>
+    A successful scenario, a stable display, or a passed virtual experiment does not demonstrate that a real reactor, radiation field, instrument, or operating condition is safe.
+  </div>
+</div>
+
+<!-- §7 -->
+<div class="page">
+  <h1><span class="num">§7</span>Version history</h1>
+  <p class="section-intro">Maintainer-recorded application milestones represented in the Phase-5 source branch.</p>
+  <table>
+    <tr><th style="width:15%">Version</th><th>Description</th></tr>
+    <tr><td><strong>2.4.2</strong></td><td>Renamed the Phase-5 experiment to <em>Approach to Criticality by 1/M</em> and updated its experiment identifier, interface hooks, and worksheet slug to reflect a subcritical inverse-multiplication learning activity rather than a rod-worth calibration claim.</td></tr>
+    <tr><td><strong>2.4.1</strong></td><td>Classroom layout and responsiveness refinements; updated the experiment guidance, logging checks, early-fit warnings, completion criteria, and debrief text.</td></tr>
+    <tr><td><strong>2.4.0</strong></td><td>Introduced the Phase-5 inverse-multiplication experiment mechanics, including synthetic count sampling, step logging, plotting, near-critical linear extrapolation, internal model checking, and step-data export.</td></tr>
+    <tr><td><strong>2.3.0</strong></td><td>Introduced the Advanced Mode Experiment Library framework, experiment catalogue, briefing and completion interfaces, procedure-card layout, and worksheet linking.</td></tr>
+    <tr><td><strong>2.2.2</strong></td><td>Modularized the application into native JavaScript ES modules and modular stylesheets; added repository documentation and interface refinements.</td></tr>
+    <tr><td><strong>2.2.1</strong></td><td>Changed the full documentation delivery to standalone HTML and added the AI assistance disclosure.</td></tr>
+    <tr><td><strong>2.2.0</strong></td><td>Introduced the Advanced Mode CSV recorder and About documentation interface.</td></tr>
+    <tr><td><strong>2.1.0</strong></td><td>Introduced Advanced Mode readouts and the initial simplified instrumentation display.</td></tr>
+    <tr><td><strong>2.0.0</strong></td><td>Renamed the project to PWR Simulation and revised the group-control and mobile interface.</td></tr>
+    <tr><td><strong>1.0.0</strong></td><td>First stable release with Group, Sandbox, and Learning modes.</td></tr>
+  </table>
+  <p class="small">This table is the project's in-document milestone history, not a set of GitHub-tagged releases. The version descriptions are maintainer-recorded changelog entries, not independently published release notes. The current application version (<code>2.4.2</code>) and build date (<code>2026-11-18</code>) are confirmed in <code>js/config.js</code>; the source revision checked for this documentation is branch-head commit <code>37de4b1</code>. This is a documentation-only revision (v5); no application code, documentation checker, student-facing behaviour, or runtime parameter has been changed.</p>
+</div>
+
+<!-- §8 -->
+<div class="page">
+  <h1><span class="num">§8</span>References and parameter provenance</h1>
+  <p class="section-intro">References support the underlying scientific concepts; the software's own calibration values remain separately identified.</p>
+  <h2>8.1 Project</h2>
+  <p>PWR Simulation is designed and maintained by <strong>Emmanuel Calderon</strong> (<code>calderonemmanuel314</code> on GitHub) as an educational classroom application.</p>
+  <h2>8.2 Physics and technical references</h2>
+  <ol class="ref-list">
+    <li><strong>Wagner, W., &amp; Pruß, A.</strong> (2002). The IAPWS formulation 1995 for the thermodynamic properties of ordinary water substance for general and scientific use. <em>Journal of Physical and Chemical Reference Data, 31</em>(2), 387–535. <a href="https://doi.org/10.1063/1.1461829">https://doi.org/10.1063/1.1461829</a>. Used as the thermodynamic reference behind the water saturation correlation; the application does not implement the full equation of state.</li>
+    <li><strong>International Association for the Properties of Water and Steam (IAPWS).</strong> (2018). <em>Revised Release on the IAPWS Formulation 1995 for the Thermodynamic Properties of Ordinary Water Substance for General and Scientific Use</em> (R6-95(2018)). <a href="https://iapws.org/technical-guidance/release/IAPWS-95">IAPWS official release</a>. Describes the complete IAPWS-95 formulation and its scope.</li>
+    <li><strong>U.S. Department of Energy.</strong> (1993). <em>DOE Fundamentals Handbook: Nuclear Physics and Reactor Theory, Volume 1 of 2</em> (DOE-HDBK-1019/1-93, Rev. 0). U.S. Department of Energy. <a href="https://www.osti.gov/servlets/purl/10144941">Official DOE/OSTI PDF</a>. NP-02, Table 3, printed p. 30, was directly inspected and is used as a rounded cross-check of the six delayed-neutron precursor groups (half-lives and fractions) for thermal fission in uranium-235.</li>
+    <li><strong>Lamarsh, J. R., &amp; Baratta, A. J.</strong> (2001). <em>Introduction to Nuclear Engineering</em> (3rd ed.). Prentice Hall. ISBN 0-201-82498-1. §7.2, especially pp. 332–338, is cited for prompt neutron lifetime, its relationship to mean generation time in the stated approximation, reactor period, and the six-group inhour equation (Eq. 7.32, p. 338).</li>
+    <li><strong>U.S. Department of Energy.</strong> (1993). <em>DOE Fundamentals Handbook: Nuclear Physics and Reactor Theory, Volume 2 of 2</em> (DOE-HDBK-1019/2-93, Rev. 0). U.S. Department of Energy. <a href="https://www.osti.gov/servlets/purl/10144945">Official DOE/OSTI PDF</a>. NP-03, pp. 24–39, supports the qualitative discussion of reactivity coefficients, soluble boron, and iodine/xenon behaviour; its poison discussion lists half-lives of 6.57 h for I-135 and 9.10 h for Xe-135, used only for the coefficient-ratio comparison in §4.3. NP-04, pp. 1–8, supports the conceptual subcritical multiplication and inverse-multiplication relationship. These sections do not validate the simulator's simplified coefficients, synthetic signal, or curve fit.</li>
+    <li><strong>Commission of the European Communities.</strong> (1974). <em>Trino Vercellese Nuclear Power Plant Research Programme for the Development of Closed-Cycle Water Reactor Technology: Final Technical Report (1966–1972)</em> (EUR 5002 e). Report prepared by Ente Nazionale per l’Energia Elettrica (ENEL), under Euratom Contract No. 071-66-6 TEEI. <a href="https://aei.pitt.edu/92244/1/5002_e.pdf">Report PDF</a>. Chapter 6, Tables 6.1–6.2, printed p. 67, records plant- and condition-specific boron-worth and moderator-temperature-coefficient measurements. It is used only as a historical example, not as a generic PWR design value or a direct simulator benchmark.</li>
+    <li><strong>International Atomic Energy Agency.</strong> (2015). <em>Basic Professional Training Course, Module II: Radiation Protection in Nuclear Facilities</em> (Version 1.0). IAEA. <a href="https://gnssn.iaea.org/main/bptc/BPTC%20Module%20Documents/Module02%20Radiation%20protection%20in%20nuclear%20facilities.pdf">Official IAEA PDF</a>. Section 4, pp. 29–32, supports the definitions of absorbed dose, dose rate, gamma constants, and equivalent dose; Table 4.1, p. 31, lists the nitrogen-16 half-life and gamma constant used for comparison with the simulator's N-16-like indicator.</li>
+    <li><strong>Keepin, G. R., Wimett, T. F., &amp; Zeigler, R. K.</strong> (1957). Delayed neutrons from fissionable isotopes of uranium, plutonium and thorium. <em>Journal of Nuclear Energy (1954), 6</em>(1–2), IN2, 1–2; IN3, 5–21. <a href="https://doi.org/10.1016/0891-3919(57)90178-X">https://doi.org/10.1016/0891-3919(57)90178-X</a>. Original study associated with the six-group thermal-fission U-235 data. Bibliographic details are taken from published secondary references [10]; the original paper was not directly inspected for this revision.</li>
+    <li><strong>Keepin, G. R.</strong> (1965). <em>Physics of Nuclear Kinetics</em>. Addison-Wesley. Bibliographic context for Keepin's reactor-kinetics work; this book was not directly inspected for this revision, so no table or numerical entry is attributed to it here.</li>
+    <li><strong>Romero-Barrientos, J., Molina, F., Márquez Damián, J. I., Zambra, M., Aguilera, P., López-Usquiano, F., &amp; Parra, S.</strong> (2023). Development of transient Monte Carlo in a fissile system with β-delayed emission from individual precursors using modified open source code OpenMC(TD). <em>Nuclear Engineering and Technology, 55</em>, 1593–1603. <a href="https://doi.org/10.1016/j.net.2023.02.006">https://doi.org/10.1016/j.net.2023.02.006</a>. Table 1 lists the six-group thermal-fission U-235 decay constants and relative abundances "from Keepin's experiment"; the values were compared with <code>physics.js</code> for this revision. Used as the directly inspected reproduction of the Keepin data; it does not validate the simulator.</li>
+    <li><strong>Hetrick, D. L.</strong> (1993). <em>Dynamics of Nuclear Reactors</em>. American Nuclear Society. As reproduced in Seoul National University OpenCourseWare lecture notes, “Week 2-1: Boltzmann transport equation (with delayed neutrons)” (<a href="https://ocw.snu.ac.kr/sites/default/files/NOTE/Week2-1.BoltzmannTransportEq%28wDN%29.pdf">PDF</a>). The reproduced table lists absolute group fractions equal to the coded <code>βᵢ</code> (total 0.00650). The textbook itself was not inspected; cited as a secondary reproduction.</li>
+  </ol>
+  <h2>8.3 Parameter provenance register</h2>
+  <table>
+    <tr><th>Parameter or subsystem</th><th>What the code uses</th><th>Classification and boundary</th></tr>
+    <tr><td>Delayed-neutron groups</td><td>Six βᵢ and λᵢ groups; β total ≈ 0.006502</td><td><strong>Literature-derived data basis:</strong> The six-group set is attributed to Keepin through inspected reproductions [10, Table 1; 11] and is cross-checked against DOE Vol. 1, NP-02, Table 3 (printed p. 30) [3]. Keepin's aᵢ and λᵢ are reproduced identically in [10, Table 1]; the coded βᵢ equal aᵢ × 0.006502 to within rounding (largest deviation about 0.2%) and match the absolute fractions in [11]. DOE's displayed β values are rounded. The original Keepin paper [8] and book [9] are cited as provenance context, not as tables directly inspected for this revision. Used unchanged; not a whole-core PWR mixture.</td></tr>
+    <tr><td>Prompt generation time</td><td>Λ = 0.10 s</td><td><strong>Developer calibration:</strong> enlarged to slow the displayed response. Not a plant parameter.</td></tr>
+    <tr><td>Neutron channel weights</td><td>Fuel capture 0.25; structure 0.35; rods 0.20; boron 0.47; xenon 0.42; leakage 0.35</td><td><strong>Developer calibration:</strong> normalized game-model weights, not microscopic cross-sections or validated core constants.</td></tr>
+    <tr><td>Moderator temperature term</td><td>0.00008 × max(0, T − 280)</td><td><strong>Code-derived, fixed sign assumption:</strong> approximately −3.29 pcm/°C over its linear region. DOE explains that sign depends on moderation state; the code does not calculate moderator-to-fuel ratio. Trino measurements are condition-specific and are not a direct benchmark.</td></tr>
+    <tr><td>Coolant-density/void term</td><td>Smooth saturation-proximity penalty</td><td><strong>Developer calibration:</strong> no coolant density or void fraction is solved.</td></tr>
+    <tr><td>Doppler feedback</td><td>Scenario coefficients: Easy 0.00015; Moderate 0.00008; Hard 0.00005</td><td><strong>Developer calibration:</strong> selected for scenario behavior; not sourced reactor-specific Doppler coefficients.</td></tr>
+    <tr><td>Soluble-boron response</td><td>Boron absorption weight 0.47 over a normalized 0–2000 ppm input</td><td><strong>Code-derived:</strong> approximately −9.67 pcm/ppm in the simplified model. DOE supports the absorber concept; Trino Table 6.1 reports −10 to −6.7 pcm/ppm for one specific plant under different conditions. Neither source validates this code coefficient.</td></tr>
+    <tr><td>Iodine/xenon dynamics</td><td><code>xi ← xi + 0.0077f − 0.0167xi</code>; <code>xe ← xe + 0.0167xi + 0.0007f − (0.002 + 0.01f)xe</code>, once per model-second</td><td><strong>Developer calibration:</strong> first-order coefficient ratios are ~570× for the iodine loss term and ~94.5× (≈95×) for the xenon radioactive-removal baseline against DOE NP-03 half-lives. The additional <code>0.01f</code> xenon removal term is power-dependent; the baseline ratio is not a summary of total removal at power. These are normalized recurrences, not isotope inventories or physical transient calculations.</td></tr>
+    <tr><td>Thermal and pressure response</td><td>Fixed sink reference, pump-dependent removal, scenario response scale, linear pressure update</td><td><strong>Developer calibration:</strong> lumped game equations, not coupled thermal hydraulics.</td></tr>
+    <tr><td>Electrical conversion</td><td>33% gross conversion; 5% station-service fraction</td><td><strong>Illustrative assumption:</strong> fixed efficiency factors, not a turbine-generator model.</td></tr>
+    <tr><td>Count-rate and flux scales</td><td>10⁹ cps and 3 × 10¹³ n/cm²·s at 1000 MWth fission power</td><td><strong>Illustrative scaling:</strong> no detector-response or neutron-transport calculation.</td></tr>
+    <tr><td>N-16-like response</td><td>0.0975 per one-second update in a normalized power-linked state</td><td><strong>Illustrative recurrence:</strong> numerically close to ln(2)/7.1 s from the IAEA-listed half-life, but not an activity in Bq and not a physical source term.</td></tr>
+    <tr><td>Radiation-response index</td><td>Four weighted components and a one-hour fission-product-like pool</td><td><strong>Developer calibration:</strong> an arbitrary educational index. The interface's µSv/hr label is unsupported; no physical dose conversion is implemented.</td></tr>
+    <tr><td>1/M experiment signal</td><td>Fission-power-scaled synthetic count signal; Poisson sampling at lower expected counts and normal approximation at higher expected counts; 20 cps floor; session-level efficiency variation</td><td><strong>Synthetic experiment data:</strong> relative inverse-signal proxy, not measured neutron leakage/count rate. The prediction is internally checked against the same model; capped observations are not automatically excluded.</td></tr>
+  </table>
+  <h2>8.4 Source use and claim discipline</h2>
+  <p>Literature references support scientific concepts and selected data sets; they do not automatically support software-specific calibration values. The delayed-neutron six-group set is attributed to Keepin on the basis of the inspected reproductions [10, Table 1; 11], with a rounded cross-check against the DOE table [3]; the original Keepin paper [8] and book [9] were not directly inspected, and the DOE table's printed fractions are rounded, so the code's additional digits should not be attributed to that table. Lamarsh and Baratta's Eq. 7.32 uses prompt neutron lifetime <code>lₚ</code>; the code's enlarged <code>Λ</code> remains a classroom parameter. DOE NP-03 supports the qualitative feedback and poison mechanisms, while the Trino report provides condition-specific historical measurements only. The IAEA module supports dosimetric definitions and the N-16 comparison, not the simulator's weighted index. The DOE NP-04 1/M relationship assumes a count-rate signal proportional to neutron level; the simulator uses a synthetic power-based proxy, so the equation is conceptual context rather than validation of the implementation.</p>
+  <p>The six-group thermal-U-235 data set is associated with Keepin's work because the inspected 2023 reproduction labels its relative group abundances and decay constants as coming from Keepin's experiment [10, Table 1], while the inspected university course-note reproduction of Hetrick lists absolute delayed-neutron fractions matching the code [11]. The original 1957 paper [8] and the 1965 book [9] were not directly inspected for this revision; their bibliographic entries provide provenance context and are not claimed as sources transcribed first-hand. Keepin's relative abundances and the code's absolute fractions are related by a numerical consistency check only; the code stores <code>βᵢ</code> directly and does not derive them from <code>aᵢ</code> at run time. The iodine/xenon compression ratios in §4.3 are manually derived comparisons between source-code recurrence coefficients and the DOE handbook's listed isotope half-lives; they are not validated model parameters and are not currently recomputed by <code>tools/check-docs.mjs</code>. That script checks selected documentation values against selected source-code expressions, but it is not a physics-validation or benchmarking tool. Numbers produced directly by code are identified as code-derived; values selected for playability are identified as developer-calibrated or illustrative. No generic plant-specific boron worth, xenon worth, Doppler worth, or prompt-generation-time benchmark is claimed.</p>
+  <h2>8.5 Software</h2>
+  <ul>
+    <li><strong>JetBrains Mono</strong> — Google Fonts, loaded non-blocking.</li>
+    <li><strong>PeerJS 1.5.1</strong> — CDN dependency for Group Mode networking.</li>
+  </ul>
+  <h2>8.6 License</h2>
+  <p>GNU Affero General Public License v3.0. See <code>LICENSE</code> at the repository root for the complete terms.</p>
+</div>
+
+<!-- §9 -->
+<div class="page">
+  <h1><span class="num">§9</span>AI assistance disclosure</h1>
+  <p class="section-intro">A description of AI use and responsibility for review.</p>
+  <p>PWR Simulation is conceived and maintained by Emmanuel Calderon. AI language models were used as development aids for implementation, debugging, planning, and documentation. This disclosure distinguishes assistance with drafting from responsibility for the finished software and its scientific claims.</p>
+  <h2>9.1 Author responsibilities</h2>
+  <p>The author is responsible for project scope, pedagogical decisions, selection and review of model assumptions, acceptance or rejection of suggested changes, and release decisions. The author is also responsible for ensuring that cited sources are accurately represented and that unverified parameters are not presented as validated physical data.</p>
+  <h2>9.2 AI contributions</h2>
+  <ul>
+    <li><strong>Code assistance:</strong> drafting and revising software modules from author-defined goals and specifications.</li>
+    <li><strong>Debugging and review:</strong> identifying potential implementation issues and suggesting tests or corrections.</li>
+    <li><strong>Parameter exploration:</strong> proposing candidate values and helping compare their mathematical behavior. A proposed value is not thereby established as a literature value.</li>
+    <li><strong>Documentation:</strong> assisting with structure, explanatory prose, tables, and draft revisions.</li>
+    <li><strong>Design:</strong> suggesting interface, workflow, and development-roadmap alternatives for author review.</li>
+  </ul>
+  <h2>9.3 Validation boundary</h2>
+  <p>AI-assisted code review, consistency checks, and comparison with published references are not substitutes for independent scientific validation. The present application includes literature-derived constants, developer-calibrated terms, illustrative scales, and simplified algorithms. Their status is identified in §8. This document does not claim that every subsystem has been independently validated against experimental data or a qualified reactor-physics benchmark.</p>
+  <p>The author remains responsible for reviewing the code, checking bibliographic details, and ensuring that the public documentation accurately describes the implemented model. This is a documentation-only revision: it does not modify the Phase-5 source code, documentation checker, displayed values, or student-facing behaviour. In particular, the existing <code>µSv/hr</code> interface label is explicitly documented as unsupported rather than treated as a calculated radiation dose rate.</p>
+</div>
+
+<div class="page" style="min-height:auto;padding:9mm 17mm">
+  <div class="footnote">
+    End of documentation. Version 2.4.2 · 2026-11-18. Documentation-only revision v5 prepared 2026-12-20. This revision of <code>about.html</code> does not change the application's source code, version, documentation checker, or runtime behaviour.
+  </div>
+</div>
+
+</body>
+</html>
