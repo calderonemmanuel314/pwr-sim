@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "PWR Simulation: A Simplified Pressurized-Water-Reactor Teaching Model"
+version: 2.4.2
+date-released: 2026-11-18
+license: AGPL-3.0-or-later
+repository-code: "https://github.com/calderonemmanuel314/pwr-sim"
+url: "https://calderonemmanuel314.github.io/pwr-sim/"
+authors:
+  - family-names: "Calderon"
+    given-names: "Emmanuel"
+    orcid: "https://orcid.org/0009-0005-7223-1443"
+keywords:
+  - nuclear-physics
+  - pressurized-water-reactor
+  - physics-education
+  - educational-simulation
+  - classroom-action-research
